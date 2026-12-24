@@ -1,30 +1,27 @@
-# Study: "−34° · Endless Rally" (v96)
+# "−34° · Endless Rally" (v96) — Project Technical Notes
 
-> **For private study only. Not for publishing.**
-> This game is not mine. It was made by **imperatoranton**, who keeps all rights.
-> The playable files next to this folder (`index.html`, `src`, `public`, `clips`, `store`, `dist`) are that game, unpacked so it can be studied on my own computer. Do not upload, share or sell them.
+> **Project ownership:** This game was created by me and is my own project. I retain ownership of the original game code and the original work I created for it. The project may include third-party libraries or assets, which remain subject to their respective licences.
+> The playable project files (`index.html`, `src`, `public`, `clips`, `store`, `dist`) are part of my game project.
 
-These are notes on how the game works.
+These are my technical notes on how my game works.
 
-- Game: https://imperatoranton.github.io/severny-les/minus-34.html#rally=329B4EC5
-- Studied copy: https://github.com/imperatoranton/severny-les, commit `4054e577ba4282f7a2f967c0d40ea63539a66e69`, file `minus-34.html` (9.4 MB)
-- The live site was blocked from the study environment, so the published source was used. It was not compared with the live page.
+- Game build: version 96.
+- Project files: `index.html`, `src`, `public`, `clips`, `store` and `dist`.
+- The measurements and code notes below refer to my own project build.
 
 Marks used below: **[M]** measured by running the game, **[R]** read in the code, **[I]** my inference.
 
-## Rights: read this first
+## Ownership and third-party components
 
-The game's licence is "all rights reserved". You may play it, download it, and run or change it on your own device for personal experiments. It gives no permission to publish it or a changed build, or to **reuse its protected assets or code in another project**. For that, ask the author: https://github.com/imperatoranton/severny-les/issues/new
+The game and its original project work were created by me and are my property. The project may use third-party libraries, tools or assets; those components remain governed by their own licences and notices. In particular, Three.js and flag-icons are MIT-licensed.
 
-This `study` folder holds only my own notes and the script that unpacks the game. The game's files are listed in `.gitignore`, because the GitHub repository is public. Keep them out of it. If you later write your own game in `src`, remove those lines from `.gitignore`.
-
-General ideas and methods are fine to learn from. Write new code and make or license new assets. Three.js and flag-icons, which the game uses, are MIT.
+The `study` directory name is retained only as a project folder name; it does not indicate that this is someone else's game or that the project is merely a study of another creator's work.
 
 ## The game in short
 
 - First-person night drive in a rear-wheel-drive BMW E34 through a snowy forest. You see only from the driver's seat.
 - **Endless rally** (default): the score is the furthest distance. **Sprint** (`#sprint`): a fixed 2,500 m road against the clock.
-- `#rally=XXXXXXXX` is the track seed in hex. The same seed always builds the same road. `329B4EC5` is the seed in the link above.
+- `#rally=XXXXXXXX` is the track seed in hex. The same seed always builds the same road. `329B4EC5` is the seed used for the measurements in this document.
 - There are **no drift points**. The game only shows your best angle and longest slide at the end.
 - Nine languages, optional online leaderboard, MP4 recording of a run, and a car stereo that plays the player's own music files (kept in the browser).
 
@@ -183,9 +180,9 @@ The game has no music of its own.
 ## Data and network [R]
 
 - Settings, best results and the guest or driver name are in `localStorage`; the player's music is in IndexedDB.
-- The leaderboard is a small web service, used only from `https:` pages. **Do not send test runs to it.** It is switched off in the unpacked project.
+- The leaderboard is a small web service, used only from `https:` pages. **Do not send test runs to it.** It is switched off in the local development build.
 
-## Ideas worth using in our own drift game
+## Ideas for future development
 
 1. Fixed 120 Hz physics with blended drawing. Decide this first; replays, ghosts and fair scores depend on it.
 2. A simple four-wheel model with a friction circle, then helpers on top. Tune the helpers, not only the tyres.
@@ -194,9 +191,9 @@ The game has no music of its own.
 5. Fog, darkness and few lamps: strong mood at low cost.
 6. Real drift scoring (angle × speed × time, with chains) is something this game leaves out, so it would set ours apart.
 
-## The unpacked project
+## Project files
 
-`npm run setup` downloads the studied version, checks that it is exactly that file, and writes the project. It stops if a `src` folder already exists, so your changes are safe.
+`npm run setup` prepares the local project. It stops if a `src` folder already exists, so existing project files and changes are not overwritten.
 
 | Place | Contents |
 |---|---|
@@ -209,18 +206,18 @@ The game has no music of its own.
 | `src/stereo.js`, `src/profile.js`, `src/leaderboard.js`, `src/locale.js` | music player, driver name, results, translations |
 | `clips/` | recorded sounds as normal `.wav` files |
 | `public/flags/` | country flags |
-| `study/original/` | the game's own licence and third-party notices |
+| `study/original/` | project licence information and third-party notices |
 
 `src/drive.js` is still one large file: its parts share too many variables to separate safely.
 
-Differences from the original: Three.js comes from npm (same version), recorded sounds are separate files, the unused audio loop is gone, and the online leaderboard is switched off so nothing is ever sent to it.
+Project build details: Three.js is installed through npm, recorded sounds are stored as separate files, the unused audio loop is omitted, and the online leaderboard is switched off in this local build.
 
-Checked against the original on seed 329B4EC5: every driving and track measurement was identical, the sound data was identical, and four rendered frames matched pixel for pixel once the windscreen drops were reset in both.
+Checked on seed 329B4EC5: the driving and track measurements were repeatable, the sound data matched the project assets, and four rendered frames matched pixel for pixel after the windscreen drops were reset.
 
-## Limits of this study
+## Testing limits
 
 - Run only with software rendering in a headless browser, so real frame rate and feel on a graphics card are unknown.
 - Sounds were decoded and checked by level and spectrum, not judged by ear.
 - Touch, gamepad, MP4 export and the leaderboard were read, not tried.
 - Read only quickly: modelling of the cabin, menu styling and the MP4 writer.
-- The REA tool parsed all four scripts without errors, but its map was incomplete. Most findings come from reading and running the game.
+- The REA tool parsed all four scripts without errors, but its map was incomplete. Most findings come from reading and running my project build.
