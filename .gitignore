@@ -1,0 +1,10 @@
+node_modules/
+dist/
+
+# Written by "npm run setup". Local only.
+/index.html
+/src/
+/public/
+/clips/
+/store/
+/study/original/

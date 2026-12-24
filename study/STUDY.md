@@ -1,6 +1,10 @@
 # Study: "−34° · Endless Rally" (v96)
 
-Notes on how the browser game by **imperatoranton** works, written for later work in this repository.
+> **For private study only. Not for publishing.**
+> This game is not mine. It was made by **imperatoranton**, who keeps all rights.
+> The playable files next to this folder (`index.html`, `src`, `public`, `clips`, `store`, `dist`) are that game, unpacked so it can be studied on my own computer. Do not upload, share or sell them.
+
+These are notes on how the game works.
 
 - Game: https://imperatoranton.github.io/severny-les/minus-34.html#rally=329B4EC5
 - Studied copy: https://github.com/imperatoranton/severny-les, commit `4054e577ba4282f7a2f967c0d40ea63539a66e69`, file `minus-34.html` (9.4 MB)
@@ -12,7 +16,9 @@ Marks used below: **[M]** measured by running the game, **[R]** read in the code
 
 The game's licence is "all rights reserved". You may play it, download it, and run or change it on your own device for personal experiments. It gives no permission to publish it or a changed build, or to **reuse its protected assets or code in another project**. For that, ask the author: https://github.com/imperatoranton/severny-les/issues/new
 
-So this folder holds only my own description, measurements and tools. There is no game code, audio, picture or model here, and none should be added: this repository is public. General ideas and methods are fine to learn from. Write new code and make or license new assets. Three.js and flag-icons, which the game uses, are MIT.
+This `study` folder holds only my own notes and the script that unpacks the game. The game's files are listed in `.gitignore`, because the GitHub repository is public. Keep them out of it. If you later write your own game in `src`, remove those lines from `.gitignore`.
+
+General ideas and methods are fine to learn from. Write new code and make or license new assets. Three.js and flag-icons, which the game uses, are MIT.
 
 ## The game in short
 
@@ -165,7 +171,7 @@ I rendered real frames at 10, 33, 40, 48 and 50 km. The red message, open snow, 
 | Marker post hit | 0.18 s | 48 kHz stereo |
 | Wipers, 3 versions | 1.64 s each | 48 kHz stereo |
 | Texture for the 48 km section | 18.0 s | 8 kHz mono |
-| Unused loop | 12.0 s | AAC stereo; muted, and no code plays it |
+| Unused loop | 12.0 s | AAC stereo; muted, and no code plays it, so it is not in `clips` |
 
 The game has no music of its own.
 
@@ -177,7 +183,7 @@ The game has no music of its own.
 ## Data and network [R]
 
 - Settings, best results and the guest or driver name are in `localStorage`; the player's music is in IndexedDB.
-- The leaderboard is a small web service, used only from `https:` pages. **Do not send test runs to it.** The tools here block all outside traffic, and no request was attempted in my test session.
+- The leaderboard is a small web service, used only from `https:` pages. **Do not send test runs to it.** It is switched off in the unpacked project.
 
 ## Ideas worth using in our own drift game
 
@@ -188,21 +194,28 @@ The game has no music of its own.
 5. Fog, darkness and few lamps: strong mood at low cost.
 6. Real drift scoring (angle × speed × time, with chains) is something this game leaves out, so it would set ours apart.
 
-## Tools
+## The unpacked project
 
-They need Python 3, Node and Playwright with Chromium. Write results **outside this repository**.
+`npm run setup` downloads the studied version, checks that it is exactly that file, and writes the project. It stops if a `src` folder already exists, so your changes are safe.
 
-```bash
-git clone https://github.com/imperatoranton/severny-les /tmp/severny-les
-export GAME_HTML=/tmp/severny-les/minus-34.html
-mkdir -p /tmp/out
-python3 -I tools/extract_assets.py $GAME_HTML /tmp/out/assets   # audio, pictures, model
-node tools/measure.js /tmp/out                                  # track and driving tests
-node tools/engine_audio.js /tmp/out                             # engine sounds as WAV
-node tools/screenshots.js /tmp/out '#rally=329B4EC5' bend:600:80  # name:metres:km/h
-```
+| Place | Contents |
+|---|---|
+| `index.html` | page and menus |
+| `src/drive.js` | the main game: road, forest, physics, camera, controls, drawing |
+| `src/audio/` | engine and effect sounds made by code, and the `.wav` loader |
+| `src/cabin/` | steering wheel, gauges, radio, wet mirrors |
+| `src/scene/lantern-text.js` | the glowing messages |
+| `src/export/mp4.js` | video file writer |
+| `src/stereo.js`, `src/profile.js`, `src/leaderboard.js`, `src/locale.js` | music player, driver name, results, translations |
+| `clips/` | recorded sounds as normal `.wav` files |
+| `public/flags/` | country flags |
+| `study/original/` | the game's own licence and third-party notices |
 
-`probe.js` adds one line to the page in memory so the tools can call the game's own functions. The file on disk is not changed. The tools look for exact names, so expect them to need changes for versions other than v96.
+`src/drive.js` is still one large file: its parts share too many variables to separate safely.
+
+Differences from the original: Three.js comes from npm (same version), recorded sounds are separate files, the unused audio loop is gone, and the online leaderboard is switched off so nothing is ever sent to it.
+
+Checked against the original on seed 329B4EC5: every driving and track measurement was identical, the sound data was identical, and four rendered frames matched pixel for pixel once the windscreen drops were reset in both.
 
 ## Limits of this study
 
