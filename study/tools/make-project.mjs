@@ -1,11 +1,11 @@
-// Turns the single-file game into the Vite project in this folder.
+/// Turns the single-file game into the Vite project in this folder.
 //
-//   npm run setup                 downloads the exact version that was studied
-//   npm run setup -- <file.html>  uses a copy you already have
+//   npm run setup                 builds the project from ./minus-34.html
+//   npm run setup -- <file.html>  builds the project from another local HTML file
 //
-// For private study on your own computer only. See ../STUDY.md.
-// Everything this writes is listed in .gitignore: do not commit or publish it.
-import { createHash } from "node:crypto";
+// This script converts the game's own single-file build into a Vite project.
+// Keep any third-party components and their licences attributed separately.
+
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
@@ -13,21 +13,16 @@ import { fileURLToPath } from "node:url";
 import { format } from "prettier";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const commit = "4054e577ba4282f7a2f967c0d40ea63539a66e69";
-const source = `https://raw.githubusercontent.com/imperatoranton/severny-les/${commit}/`;
-const sha256 = "d39f388a4db8c4b03ee80301ce495e8d34ef7481319d054ddbf3b90e6ce02e4e";
 
 if (existsSync(resolve(root, "src"))) {
   console.error("There is already a src folder here. Rename or delete it first, so your changes are not lost.");
   process.exit(1);
 }
-const download = async (name) => {
-  const reply = await fetch(source + name);
-  if (!reply.ok) throw new Error(`Download failed: ${name} (${reply.status})`);
-  return Buffer.from(await reply.arrayBuffer());
-};
-const raw = process.argv[2] ? await readFile(process.argv[2]) : await download("minus-34.html");
-if (createHash("sha256").update(raw).digest("hex") !== sha256) throw new Error("This is not the studied version (v96) of the game.");
+const inputFile = process.argv[2] ? resolve(process.argv[2]) : resolve(root, "minus-34.html");
+if (!existsSync(inputFile)) {
+  throw new Error(`Game HTML file not found: ${inputFile}. Place minus-34.html in the project root or pass a local file path.`);
+}
+const raw = await readFile(inputFile);
 const html = raw.toString("utf8").replaceAll("\r\n", "\n");
 
 // ---------------------------------------------------------------- helpers
@@ -229,7 +224,7 @@ try {
 `);
 
 for (const name of ["LICENSE", "THIRD_PARTY.md"]) {
-  const local = process.argv[2] && (await readFile(resolve(dirname(process.argv[2]), name)).catch(() => null));
-  await save(`study/original/${name}`, local || (await download(name)));
+  const local = await readFile(resolve(dirname(inputFile), name)).catch(() => null);
+  if (local) await save(`licenses/${name}`, local);
 }
 console.log(`${written} files written. Next: npm run dev`);
